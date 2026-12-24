@@ -1,0 +1,76 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  backend-test:
+    name: Backend Tests (Python ${{ matrix.python-version }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.12"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements-dev.txt
+
+      - name: Run pytest suite
+        run: pytest -v
+
+      - name: Run secret & hygiene scanner
+        run: python scripts/check_secrets.py
+
+  extension-test:
+    name: Extension Tests (Node 20)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Syntax check extension scripts
+        run: |
+          for file in extension/*.js tests/extension/*.test.cjs; do
+            echo "Checking syntax: $file"
+            node --check "$file"
+          done
+
+      - name: Run extension unit tests
+        run: node --test tests/extension/*.test.cjs
+
+  docker-build:
+    name: Docker Build & Smoke Check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build Docker image
+        run: docker build -t douyin-sticker-local:ci .
+
+      - name: Verify Python and FFmpeg inside container
+        run: |
+          docker run --rm douyin-sticker-local:ci sh -c "python --version && ffmpeg -version | head -n 1"
