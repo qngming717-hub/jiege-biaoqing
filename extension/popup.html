@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <style>
+    body { width: 360px; margin: 0; padding: 14px; font-family: system-ui, -apple-system, "Microsoft YaHei", sans-serif;
+      font-size: 13px; background: #0f172a; color: #e2e8f0; }
+    .head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    h3 { margin: 0; font-size: 15px; }
+    .pill { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #1e293b; color: #94a3b8; }
+    .pill.ok { background: #064e3b; color: #6ee7b7; }
+    .card { background: #1e293b; border: 1px solid #334155; border-radius: 10px; padding: 10px; margin-bottom: 10px; }
+    label { display: block; color: #94a3b8; font-size: 12px; margin-bottom: 4px; }
+    input[type=text] { width: 100%; box-sizing: border-box; padding: 7px 9px; border-radius: 7px;
+      border: 1px solid #475569; background: #0f172a; color: #fff; font-size: 13px; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row.wrap { flex-wrap: wrap; }
+    .check { display: flex; gap: 8px; align-items: center; margin: 6px 0; cursor: pointer; color: #e2e8f0; }
+    .check input { margin: 0; accent-color: #2dd4bf; }
+    button { background: #2dd4bf; color: #0f172a; border: 0; border-radius: 7px; padding: 7px 12px;
+      font-weight: 700; font-size: 12px; cursor: pointer; }
+    button.sec { background: #334155; color: #e2e8f0; font-weight: 600; }
+    button:hover { opacity: .92; }
+    .status { padding: 7px 9px; border-radius: 7px; background: #0b1220; font-size: 12px; color: #cbd5e1; margin-top: 6px; }
+    .msg { min-height: 16px; margin-top: 6px; font-size: 12px; }
+    details summary { cursor: pointer; color: #94a3b8; font-size: 12px; user-select: none; }
+    .probes { margin-top: 8px; max-height: 140px; overflow-y: auto; border: 1px solid #334155;
+      border-radius: 7px; padding: 6px; background: #020617; font-family: ui-monospace, Consolas, monospace; font-size: 11px; }
+    .probe-item { border-bottom: 1px solid #1e293b; padding: 4px 0; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="head">
+    <h3>抖音表情包助手 · 本地版</h3>
+    <span class="pill" id="connPill">未配对</span>
+  </div>
+
+  <div class="card">
+    <label for="pairCode">快速配对（在电脑控制台点「配对扩展」获取 6 位码）</label>
+    <div class="row">
+      <input type="text" id="pairCode" maxlength="6" placeholder="输入 6 位配对码" inputmode="numeric" />
+      <button id="pairBtn" style="flex:none;">一键配对</button>
+    </div>
+    <div class="msg" id="pairMsg"></div>
+  </div>
+
+  <div class="card">
+    <label class="check">
+      <input type="checkbox" id="includeSelfMessages" />
+      <span>采集我发出的表情（单抖音号自用推荐开启）</span>
+    </label>
+    <label class="check">
+      <input type="checkbox" id="autoClickUnread" />
+      <span>自动切换未读私信会话</span>
+    </label>
+    <div class="row wrap" style="margin-top:8px;">
+      <button id="scanNowBtn">立刻扫描私信</button>
+      <button class="sec" id="openConsoleBtn">打开电脑控制台</button>
+      <button class="sec" id="clearProbesBtn">清空日志</button>
+    </div>
+    <div class="msg" id="actionMsg"></div>
+    <div class="status" id="scanStatus">等待打开抖音私信页 (douyin.com/chat)</div>
+    <div class="status" id="backendStatus">后端状态：尚未连接</div>
+  </div>
+
+  <details class="card">
+    <summary>高级设置（手动修改后端地址 / Token）</summary>
+    <div style="margin-top:8px;">
+      <label for="backendUrl">本机后端地址</label>
+      <input type="text" id="backendUrl" placeholder="http://127.0.0.1:8765" />
+      <label for="apiToken" style="margin-top:8px;">API Token</label>
+      <input type="text" id="apiToken" placeholder="通过配对自动填入" />
+      <button class="sec" id="saveManualBtn" style="margin-top:8px;width:100%;">保存手动配置</button>
+    </div>
+  </details>
+
+  <label>最近捕获日志（最多 50 条）</label>
+  <div class="probes" id="probeList">暂无记录</div>
+
+  <script src="dom_scanner.js"></script>
+  <script src="scanner.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

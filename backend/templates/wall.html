@@ -1,0 +1,354 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover" />
+  <title>我的微信表情墙</title>
+  <style>
+    :root {
+      --bg: #f4f7f5; --card: #ffffff; --ink: #13251c; --muted: #5b7265;
+      --line: #d9e5de; --brand: #0f766e; --brand-soft: #e6f6f3; --ok: #15803d;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; background: var(--bg); color: var(--ink);
+      font: 15px/1.5 system-ui, -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      padding-bottom: env(safe-area-inset-bottom, 24px); }
+
+    header { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.94);
+      backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 12px 14px 10px; }
+    .top-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .top-row h1 { margin: 0; font-size: 18px; }
+    .count-pill { font-size: 12px; color: var(--brand); background: var(--brand-soft); padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+    .tabs { display: inline-flex; background: #e6eeea; border-radius: 10px; padding: 3px; gap: 2px; }
+    .tabs button { border: 0; background: transparent; padding: 5px 11px; border-radius: 7px; font-size: 13px;
+      font-weight: 600; color: var(--muted); cursor: pointer; }
+    .tabs button.active { background: #fff; color: var(--brand); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+
+    .gif-switch { display: inline-flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 600;
+      color: var(--ink); background: var(--brand-soft); border: 1px solid #99f6e4; border-radius: 999px;
+      padding: 4px 10px; cursor: pointer; }
+    .gif-switch input { accent-color: var(--brand); width: 16px; height: 16px; margin: 0; }
+
+    .sub-bar { display: flex; justify-content: space-between; align-items: center; padding: 8px 14px 4px; font-size: 12px; color: var(--muted); }
+    .sub-tabs { display: flex; gap: 6px; }
+    .sub-tabs button { border: 1px solid var(--line); background: #fff; color: var(--muted); border-radius: 999px;
+      padding: 3px 10px; font-size: 12px; cursor: pointer; }
+    .sub-tabs button.active { border-color: var(--brand); color: var(--brand); background: var(--brand-soft); font-weight: 600; }
+
+    main { max-width: 600px; margin: 0 auto; padding: 10px 12px 32px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tile { position: relative; border: 1px solid var(--line); border-radius: 14px; background: var(--card);
+      padding: 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; cursor: pointer; }
+    .tile.is-collected { opacity: .68; }
+    .tile img { width: 100%; aspect-ratio: 1; object-fit: contain; display: block; border-radius: 8px;
+      background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 14px 14px; }
+    .tile-meta { width: 100%; display: flex; justify-content: space-between; align-items: center; font-size: 11px; color: var(--muted); }
+    .dot-gif { background: #e0f2fe; color: #0369a1; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+    .dot-done { background: #dcfce7; color: #15803d; padding: 1px 5px; border-radius: 4px; font-weight: 700; }
+
+    .more-btn { display: block; width: 100%; margin-top: 16px; padding: 12px; border: 1px solid #b5d6c8;
+      border-radius: 12px; background: #edf8f3; color: #124d34; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .empty { text-align: center; padding: 52px 16px; color: var(--muted); }
+
+    /* Fullscreen detail sheet: native <img> with ZERO overlay elements so WeChat long-press always triggers! */
+    .viewer { position: fixed; inset: 0; z-index: 30; background: #0f172a; color: #f8fafc;
+      display: none; flex-direction: column; padding: 14px 16px calc(18px + env(safe-area-inset-bottom, 0px));
+      overflow-y: auto; }
+    .viewer.open { display: flex; }
+    .viewer-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 10px; }
+    .viewer-top button { border: 1px solid #334155; background: #1e293b; color: #f8fafc; border-radius: 10px;
+      padding: 7px 14px; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .guide-card { background: #1e293b; border: 1px solid #38bdf8; border-radius: 12px; padding: 10px 12px;
+      font-size: 13px; line-height: 1.55; margin-bottom: 10px; }
+    .guide-card b { color: #38bdf8; }
+    .browser-banner { background: #fef3c7; border: 1px solid #f59e0b; color: #92400e; border-radius: 11px;
+      padding: 9px 12px; font-size: 12.5px; line-height: 1.55; margin: 10px 12px 0; }
+    .browser-banner.in-viewer { margin: 0 0 10px; background: #422006; border-color: #f59e0b; color: #fde68a; }
+    .mode-row { display: flex; justify-content: center; margin-bottom: 10px; }
+    .mode-pill { font-size: 12px; font-weight: 600; padding: 4px 11px; border-radius: 999px;
+      background: #064e3b; color: #6ee7b7; border: 1px solid #10b981; }
+    .mode-pill.raw { background: #334155; color: #cbd5e1; border-color: #475569; }
+
+    .stage { flex: 1; min-height: 240px; background: repeating-conic-gradient(#1e293b 0% 25%, #0b1220 0% 50%) 50% / 20px 20px;
+      border: 1px solid #334155; border-radius: 16px; padding: 18px; display: flex; align-items: center; justify-content: center; }
+    .stage img { display: block; max-width: 100%; max-height: 46vh; object-fit: contain; border-radius: 8px;
+      -webkit-touch-callout: default; user-select: none; -webkit-user-select: none; }
+
+    .viewer-meta { text-align: center; font-size: 12px; color: #94a3b8; margin: 10px 0 14px; }
+    .viewer-actions { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 10px; }
+    .viewer-actions button { padding: 12px 10px; border-radius: 12px; border: 1px solid #334155;
+      background: #1e293b; color: #f8fafc; font-size: 14px; font-weight: 600; cursor: pointer; }
+    .viewer-actions button.primary { background: #10b981; border-color: #10b981; color: #06281e; }
+    .viewer-actions button.undo { background: #475569; border-color: #64748b; color: #f8fafc; }
+    .viewer-actions button:disabled { opacity: .35; }
+  </style>
+</head>
+<body>
+<header>
+  <div class="top-row">
+    <h1>微信表情墙</h1>
+    <span class="count-pill" id="stats-pill">加载中…</span>
+  </div>
+  <div class="controls">
+    <div class="tabs" id="col-tabs">
+      <button type="button" data-val="uncollected" class="active">未收</button>
+      <button type="button" data-val="collected">已收</button>
+      <button type="button" data-val="all">全部</button>
+    </div>
+    <label class="gif-switch" title="开启后静图也按微信兼容双帧 GIF 输出，长按转发即可直接添加到表情">
+      <input type="checkbox" id="as-gif-toggle" />
+      <span>静图转 GIF</span>
+    </label>
+  </div>
+</header>
+
+<div class="browser-banner" id="browser-banner" hidden>
+  检测到当前为系统浏览器，建议用 <b>微信扫一扫</b> 打开本页，即可直接长按转发到微信添加表情；若在 Safari 中，也可长按保存到相册后在微信聊天选择该 GIF 发送再添加表情。
+</div>
+
+<div class="sub-bar">
+  <div class="sub-tabs" id="kind-tabs">
+    <button type="button" data-val="all" class="active">全部</button>
+    <button type="button" data-val="animated">动图</button>
+    <button type="button" data-val="static">静图</button>
+  </div>
+  <button type="button" id="refresh-wall" style="border:0;background:transparent;color:var(--brand);font-weight:600;cursor:pointer;">刷新</button>
+</div>
+
+<main>
+  <div class="grid" id="wall-grid"></div>
+  <button type="button" class="more-btn" id="load-more" hidden>加载更早的表情</button>
+</main>
+
+<section class="viewer" id="viewer" aria-hidden="true">
+  <div class="viewer-top">
+    <button type="button" id="close-viewer">← 返回表情墙</button>
+    <label class="gif-switch" style="background:#1e293b;border-color:#334155;color:#f8fafc;">
+      <input type="checkbox" id="viewer-as-gif" />
+      <span>静图转 GIF</span>
+    </label>
+  </div>
+  <div class="browser-banner in-viewer" id="viewer-browser-banner" hidden>
+    检测到当前为系统浏览器，建议用 <b>微信扫一扫</b> 打开本页，即可直接长按转发到微信添加表情；若在 Safari 中，也可长按保存到相册后在微信聊天选择该 GIF 发送再添加表情。
+  </div>
+  <div class="guide-card" id="viewer-guide">
+    <b>添加到微信表情只需 2 步：</b><br />
+    1. <b>长按下方图片</b> → 点 <b>「发送给朋友」</b>（发给「文件传输助手」）<br />
+    2. 去聊天窗 <b>长按刚发出的表情</b> → 点 <b>「添加到表情」</b>！
+  </div>
+  <div class="mode-row"><span class="mode-pill" id="viewer-mode-pill">GIF 动图模式 · 可长按转发添加表情</span></div>
+  <div class="stage">
+    <img id="viewer-img" alt="长按发送给文件传输助手添加到微信表情" />
+  </div>
+  <div class="viewer-meta" id="viewer-meta"></div>
+  <div class="viewer-actions">
+    <button type="button" id="prev-item">上一张</button>
+    <button type="button" class="primary" id="toggle-collect">标为已收</button>
+    <button type="button" id="next-item">下一张</button>
+  </div>
+</section>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let filterCollected = "uncollected";
+let filterKind = "all";
+let items = [];
+let nextBefore = null;
+let activeIndex = -1;
+let staticAsGif = localStorage.getItem("l1_static_as_gif") !== "0";
+
+const isWeChatBrowser = /MicroMessenger/i.test(navigator.userAgent || "");
+if (!isWeChatBrowser) {
+  $("browser-banner").hidden = false;
+  $("viewer-browser-banner").hidden = false;
+}
+
+$("as-gif-toggle").checked = staticAsGif;
+$("viewer-as-gif").checked = staticAsGif;
+
+function syncGifToggle(val) {
+  staticAsGif = Boolean(val);
+  localStorage.setItem("l1_static_as_gif", staticAsGif ? "1" : "0");
+  $("as-gif-toggle").checked = staticAsGif;
+  $("viewer-as-gif").checked = staticAsGif;
+  if (activeIndex >= 0 && items[activeIndex]) renderViewer(activeIndex);
+}
+$("as-gif-toggle").onchange = (e) => syncGifToggle(e.target.checked);
+$("viewer-as-gif").onchange = (e) => syncGifToggle(e.target.checked);
+
+function fmtSize(b) {
+  return b ? (b / 1024).toFixed(1) + " KB" : "-";
+}
+
+async function fetchWall(append = false) {
+  const params = new URLSearchParams({
+    collected: filterCollected,
+    kind: filterKind,
+    limit: "30",
+  });
+  if (append && nextBefore !== null) params.set("before", String(nextBefore));
+  const res = await fetch("/wall/api/stickers?" + params);
+  if (res.status === 401) {
+    window.location.reload();
+    return;
+  }
+  const data = await res.json();
+  $("stats-pill").textContent = `未收 ${data.stats.uncollected} · 已收 ${data.stats.collected}`;
+  items = append ? items.concat(data.items) : data.items;
+  nextBefore = data.next_before;
+  renderGrid();
+}
+
+function renderGrid() {
+  const grid = $("wall-grid");
+  grid.replaceChildren();
+  if (!items.length) {
+    const empty = document.createElement("div");
+    empty.className = "empty";
+    empty.style.gridColumn = "1 / -1";
+    empty.textContent = filterCollected === "uncollected"
+      ? "太棒了，待收表情已经全部收完！去抖音私信发新表情后再点刷新吧。"
+      : "这一分类下暂时没有表情。";
+    grid.appendChild(empty);
+  } else {
+    items.forEach((item, idx) => {
+      const tile = document.createElement("div");
+      tile.className = "tile" + (item.collected ? " is-collected" : "");
+      tile.onclick = () => openViewer(idx);
+
+      const img = document.createElement("img");
+      img.src = item.thumb_url;
+      img.loading = "lazy";
+      img.decoding = "async";
+      img.alt = item.is_animated ? "动图表情" : "静态表情";
+      tile.appendChild(img);
+
+      const meta = document.createElement("div");
+      meta.className = "tile-meta";
+      const left = document.createElement("span");
+      left.className = item.is_animated ? "dot-gif" : "";
+      left.textContent = item.is_animated ? "GIF" : "静图";
+      meta.appendChild(left);
+
+      const right = document.createElement("span");
+      if (item.collected) {
+        right.className = "dot-done";
+        right.textContent = "已收";
+      } else {
+        right.textContent = fmtSize(item.output_size_bytes);
+      }
+      meta.appendChild(right);
+      tile.appendChild(meta);
+      grid.appendChild(tile);
+    });
+  }
+  $("load-more").hidden = nextBefore === null;
+}
+
+function openViewer(idx) {
+  activeIndex = idx;
+  $("viewer").classList.add("open");
+  $("viewer").setAttribute("aria-hidden", "false");
+  renderViewer(idx);
+}
+
+function closeViewer() {
+  activeIndex = -1;
+  $("viewer").classList.remove("open");
+  $("viewer").setAttribute("aria-hidden", "true");
+  $("viewer-img").removeAttribute("src");
+}
+
+function renderViewer(idx) {
+  const item = items[idx];
+  if (!item) return closeViewer();
+  const useAsGif = !item.is_animated && staticAsGif;
+  const preferredSrc = item.is_animated
+    ? (item.gif_url || item.media_url)
+    : (useAsGif ? (item.gif_url || `${item.media_url}?as_gif=1`) : item.media_url);
+  const fallbackSrc = item.is_animated
+    ? item.media_url
+    : (useAsGif ? `${item.media_url}?as_gif=1` : item.media_url);
+
+  const img = $("viewer-img");
+  img.dataset.fallbackUsed = "0";
+  img.onerror = () => {
+    if (fallbackSrc && img.dataset.fallbackUsed !== "1" && preferredSrc !== fallbackSrc) {
+      img.dataset.fallbackUsed = "1";
+      img.src = fallbackSrc;
+      return;
+    }
+    $("viewer-meta").textContent = `${idx + 1} / ${items.length} · 图片加载失败，请返回刷新或重启电脑端 start.bat`;
+  };
+  img.src = preferredSrc;
+
+  const modePill = $("viewer-mode-pill");
+  if (item.is_animated || useAsGif) {
+    modePill.className = "mode-pill";
+    modePill.textContent = "GIF 动图模式 · 可长按转发添加表情";
+  } else {
+    modePill.className = "mode-pill raw";
+    modePill.textContent = "原图模式 · 开启右上角「静图转 GIF」可直接转发加表情";
+  }
+
+  const kindLabel = item.is_animated
+    ? `微信兼容动图 GIF（${fmtSize(item.output_size_bytes)}）`
+    : (useAsGif ? "已转为双帧动画 GIF（长按转发文件传输助手即可添加表情）" : `静态原图（${fmtSize(item.output_size_bytes)}）`);
+  $("viewer-meta").textContent = `${idx + 1} / ${items.length} · ${kindLabel}`;
+
+  const btn = $("toggle-collect");
+  btn.textContent = item.collected ? "已收（点此撤销）" : "✓ 标为已收";
+  btn.className = item.collected ? "undo" : "primary";
+  $("prev-item").disabled = idx <= 0;
+  $("next-item").disabled = idx >= items.length - 1;
+}
+
+$("close-viewer").onclick = closeViewer;
+$("prev-item").onclick = () => { if (activeIndex > 0) renderViewer(--activeIndex); };
+$("next-item").onclick = () => { if (activeIndex < items.length - 1) renderViewer(++activeIndex); };
+
+$("toggle-collect").onclick = async () => {
+  const item = items[activeIndex];
+  if (!item) return;
+  const targetState = !item.collected;
+  const res = await fetch(`/wall/api/stickers/${item.id}/collect`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ collected: targetState }),
+  });
+  if (!res.ok) return;
+  const data = await res.json();
+  item.collected = data.sticker.collected;
+  $("stats-pill").textContent = `未收 ${data.stats.uncollected} · 已收 ${data.stats.collected}`;
+  renderGrid();
+  if (targetState && filterCollected === "uncollected" && activeIndex < items.length - 1) {
+    renderViewer(++activeIndex);
+  } else {
+    renderViewer(activeIndex);
+  }
+};
+
+for (const btn of $("col-tabs").querySelectorAll("button")) {
+  btn.onclick = () => {
+    filterCollected = btn.dataset.val;
+    for (const b of $("col-tabs").querySelectorAll("button")) b.classList.toggle("active", b === btn);
+    fetchWall(false);
+  };
+}
+for (const btn of $("kind-tabs").querySelectorAll("button")) {
+  btn.onclick = () => {
+    filterKind = btn.dataset.val;
+    for (const b of $("kind-tabs").querySelectorAll("button")) b.classList.toggle("active", b === btn);
+    fetchWall(false);
+  };
+}
+$("refresh-wall").onclick = () => fetchWall(false);
+$("load-more").onclick = () => fetchWall(true);
+
+fetchWall(false);
+</script>
+</body>
+</html>

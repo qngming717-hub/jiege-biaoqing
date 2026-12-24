@@ -1,0 +1,26 @@
+name: douyin-to-wechat-sticker-local
+
+services:
+  douyin-to-wechat-sticker-local:
+    build: .
+    image: douyin-to-wechat-sticker-local:latest
+    container_name: douyin-to-wechat-sticker-local
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8765}:${PORT:-8765}"
+    # Linux 宿主机可选：注释掉上方 ports 并启用下方 network_mode，容器即可自动识别宿主机物理 Wi-Fi/以太网 IP
+    # network_mode: host
+    environment:
+      HOST: "0.0.0.0"
+      PORT: "${PORT:-8765}"
+      DATA_DIR: "/app/data"
+      MAX_OUTPUT_BYTES: "${MAX_OUTPUT_BYTES:-1048576}"
+      MAX_FFMPEG_CONCURRENCY: "${MAX_FFMPEG_CONCURRENCY:-2}"
+      RETENTION_HOURS: "${RETENTION_HOURS:-0}"
+      HOST_LAN_IP: "${HOST_LAN_IP:-}"
+      HOST_LAN_CANDIDATES: "${HOST_LAN_CANDIDATES:-}"
+      INGEST_API_TOKEN: "${INGEST_API_TOKEN:-}"
+      WALL_ACCESS_KEY: "${WALL_ACCESS_KEY:-}"
+      ALLOW_REMOTE_CONSOLE: "${ALLOW_REMOTE_CONSOLE:-false}"
+    volumes:
+      - ./data:/app/data

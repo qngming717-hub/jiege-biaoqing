@@ -1,0 +1,34 @@
+{
+  "manifest_version": 3,
+  "name": "抖音表情包转微信助手 (本地版)",
+  "version": "2.0.0",
+  "description": "自动采集抖音网页版私信动图与静图表情包，直连本机转码服务，通过局域网二维码在微信收图。",
+  "permissions": ["storage", "tabs", "scripting", "alarms"],
+  "host_permissions": [
+    "https://*.douyin.com/*",
+    "https://*.douyinpic.com/*",
+    "https://*.byteimg.com/*",
+    "http://127.0.0.1/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "抖音表情包转微信助手 (本地版)"
+  },
+  "content_scripts": [
+    {
+      "matches": ["https://*.douyin.com/*"],
+      "js": ["injected.js"],
+      "world": "MAIN",
+      "run_at": "document_start"
+    },
+    {
+      "matches": ["https://*.douyin.com/*"],
+      "js": ["parser.js", "content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

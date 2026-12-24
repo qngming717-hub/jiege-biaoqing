@@ -1,0 +1,772 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>抖音表情包转微信 · 本地控制台</title>
+  <style>
+    :root {
+      --bg: #f3f6fa; --surface: #ffffff; --surface-2: #f8fafc; --ink: #0f172a;
+      --muted: #64748b; --line: #e2e8f0; --brand: #0f766e; --brand-dark: #115e59;
+      --brand-soft: #e6f6f3; --ok: #15803d; --ok-soft: #dcfce7;
+      --warn: #b45309; --warn-soft: #fef3c7; --bad: #b91c1c; --bad-soft: #fee2e2;
+      --navy: #142438;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--ink); font: 14px/1.55 system-ui, -apple-system, "Microsoft YaHei", sans-serif; }
+    header { background: var(--navy); color: #fff; }
+    .wrap { width: min(1240px, 94%); margin: 0 auto; }
+    nav { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 14px 0; }
+    .brand { display: flex; align-items: center; gap: 10px; margin-right: auto; }
+    .logo { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px;
+      background: #5eead4; color: #0f2936; font-weight: 800; font-size: 18px; }
+    .brand h1 { margin: 0; font-size: 17px; line-height: 1.2; }
+    .brand small { display: block; color: #94a3b8; font-size: 12px; }
+    .pill { display: inline-flex; align-items: center; gap: 6px; padding: 5px 11px; border-radius: 999px;
+      font-size: 12px; background: rgba(255,255,255,.1); color: #e2e8f0; border: 1px solid rgba(255,255,255,.14); }
+    .dot { width: 8px; height: 8px; border-radius: 50%; background: #94a3b8; }
+    .dot.ok { background: #4ade80; }
+    .dot.bad { background: #f87171; }
+    main { padding: 20px 0 48px; }
+    button, select, input[type=text], input[type=search] {
+      font: inherit; border: 1px solid #cbd5e1; border-radius: 9px; background: #fff; color: var(--ink);
+      padding: 7px 12px; min-width: 0;
+    }
+    button { cursor: pointer; font-weight: 600; transition: background .12s, border-color .12s; }
+    button:hover:not(:disabled) { background: #f1f5f9; }
+    button:disabled { opacity: .45; cursor: default; }
+    button.primary { background: var(--brand); border-color: var(--brand); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--brand-dark); }
+    button.soft { background: var(--brand-soft); border-color: #99f6e4; color: var(--brand-dark); }
+    button.soft:hover:not(:disabled) { background: #ccf0e9; }
+    button.danger { color: var(--bad); border-color: #fecaca; }
+    button.danger:hover:not(:disabled) { background: var(--bad-soft); }
+    button.nav-btn { background: rgba(255,255,255,.12); color: #fff; border-color: rgba(255,255,255,.22); font-size: 13px; padding: 6px 12px; }
+    button.nav-btn:hover:not(:disabled) { background: rgba(255,255,255,.22); }
+    button.nav-btn.accent { background: #2dd4bf; color: #0f2936; border-color: #2dd4bf; }
+    button.nav-btn.accent:hover:not(:disabled) { background: #5eead4; }
+
+    #toast { position: fixed; top: 14px; right: 16px; z-index: 50; max-width: 420px; background: var(--navy);
+      color: #fff; padding: 10px 14px; border-radius: 10px; box-shadow: 0 10px 28px rgba(15,23,42,.28); display: none; }
+    #toast.show { display: block; }
+
+    .steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin-bottom: 18px; }
+    .step { background: var(--surface); border: 1px solid var(--line); border-radius: 13px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start; }
+    .step-num { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--brand-soft); color: var(--brand-dark);
+      font-weight: 700; display: grid; place-items: center; font-size: 12px; margin-top: 2px; }
+    .step b { display: block; font-size: 13px; }
+    .step span { font-size: 12px; color: var(--muted); }
+
+    .hero { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(320px, 1fr); gap: 16px; margin-bottom: 18px; }
+    .panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 18px; box-shadow: 0 2px 10px rgba(15,23,42,.03); }
+    .panel-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 12px; }
+    .panel h2 { margin: 0; font-size: 16px; }
+    .muted { color: var(--muted); font-size: 12px; }
+
+    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+    .stat strong { display: block; font-size: 24px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+    .stat.highlight { background: var(--brand); border-color: var(--brand); color: #fff; }
+    .stat.highlight span { color: #ccfbf1; }
+    .stat span { font-size: 12px; color: var(--muted); }
+
+    .preset-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 14px; }
+    .seg { display: inline-flex; background: #e2e8f0; padding: 3px; border-radius: 10px; gap: 3px; }
+    .seg button { border: 0; background: transparent; padding: 5px 11px; border-radius: 7px; font-size: 12px; color: #334155; }
+    .seg button.active { background: #fff; color: var(--brand-dark); box-shadow: 0 1px 3px rgba(15,23,42,.12); }
+
+    .dropzone { border: 2px dashed #94a3b8; border-radius: 12px; padding: 18px; text-align: center; background: #f8fafc;
+      cursor: pointer; transition: border-color .15s, background .15s; }
+    .dropzone.drag { border-color: var(--brand); background: var(--brand-soft); }
+    .dropzone p { margin: 4px 0 0; font-size: 12px; color: var(--muted); }
+    #upload-status { margin-top: 8px; font-size: 12px; min-height: 18px; color: var(--brand-dark); }
+
+    .qr-wrap { display: grid; grid-template-columns: 164px minmax(0, 1fr); gap: 14px; align-items: start; }
+    .qr-box { width: 164px; height: 164px; border: 1px solid var(--line); border-radius: 12px; padding: 8px;
+      background: #fff; display: grid; place-items: center; overflow: hidden; }
+    .qr-box img { width: 100%; height: 100%; object-fit: contain; }
+    .qr-controls { display: grid; gap: 8px; }
+    .qr-controls label { font-size: 12px; color: var(--muted); display: block; margin-bottom: 3px; }
+    .inline-row { display: flex; gap: 6px; align-items: center; }
+    .inline-row > :first-child { flex: 1; }
+    .warn-box { background: var(--warn-soft); color: #92400e; border: 1px solid #fcd34d; border-radius: 10px;
+      padding: 8px 10px; font-size: 12px; }
+    .tip-box { background: var(--brand-soft); color: var(--brand-dark); border-radius: 10px; padding: 8px 10px; font-size: 12px; }
+
+    .toolbar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .toolbar-group { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+    .card { border: 1px solid var(--line); border-radius: 13px; background: #fff; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+    .card.collected { opacity: .76; background: #fafcfd; }
+    .thumb-btn { position: relative; width: 100%; height: 152px; padding: 0; border: 1px solid #edf2f7; border-radius: 9px;
+      background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 16px 16px; overflow: hidden; display: grid; place-items: center; }
+    .thumb-btn img { width: 100%; height: 100%; object-fit: contain; display: block; }
+    .corner-badge { position: absolute; top: 6px; left: 6px; background: rgba(15,23,42,.78); color: #fff;
+      font-size: 11px; padding: 2px 6px; border-radius: 5px; }
+    .corner-badge.right { left: auto; right: 6px; background: #15803d; }
+    .card-meta { font-size: 12px; color: var(--muted); display: grid; gap: 3px; }
+    .card-title { font-weight: 600; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .badges { display: flex; flex-wrap: wrap; gap: 4px; }
+    .tag { font-size: 11px; padding: 2px 6px; border-radius: 5px; background: #eef2f6; color: #334155; }
+    .tag.ok { background: var(--ok-soft); color: var(--ok); }
+    .tag.bad { background: var(--bad-soft); color: var(--bad); }
+    .tag.anim { background: #e0f2fe; color: #0369a1; }
+    .card-actions { display: flex; gap: 6px; margin-top: auto; }
+    .card-actions button { flex: 1; padding: 5px 6px; font-size: 12px; }
+    .card-actions button.icon-btn { flex: none; padding: 5px 8px; }
+
+    .pager { display: flex; justify-content: center; align-items: center; gap: 12px; margin-top: 16px; }
+    .empty { text-align: center; padding: 48px 16px; color: var(--muted); }
+
+    dialog { width: min(520px, calc(100% - 24px)); border: 1px solid var(--line); border-radius: 16px; padding: 20px;
+      box-shadow: 0 18px 50px rgba(15,23,42,.25); }
+    dialog::backdrop { background: rgba(15,23,42,.55); }
+    dialog h3 { margin: 0 0 10px; font-size: 18px; }
+    .pair-code { font: 800 40px/1.2 ui-monospace, Consolas, monospace; letter-spacing: 8px; text-align: center;
+      padding: 18px; border-radius: 12px; background: var(--brand-soft); color: var(--brand-dark); margin: 12px 0; }
+    .preview-stage { background: repeating-conic-gradient(#f1f5f9 0% 25%, #ffffff 0% 50%) 50% / 18px 18px;
+      border: 1px solid var(--line); border-radius: 12px; padding: 14px; display: grid; place-items: center; min-height: 220px; }
+    .preview-stage img { max-width: 100%; max-height: 55vh; object-fit: contain; }
+    .dialog-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; margin-top: 14px; align-items: center; }
+
+    @media (max-width: 960px) {
+      .steps, .hero { grid-template-columns: 1fr; }
+      .stats { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 560px) {
+      .qr-wrap { grid-template-columns: 1fr; justify-items: center; }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <nav>
+      <div class="brand">
+        <div class="logo">⇄</div>
+        <div>
+          <h1>抖音表情包转微信 · 本地控制台</h1>
+          <small>纯本地运行 · 零云服务器 · 局域网扫码取图</small>
+        </div>
+      </div>
+      <span class="pill" id="hb-pill"><span class="dot"></span>扩展：检测中…</span>
+      <span class="pill" id="ffmpeg-pill"><span class="dot"></span>FFmpeg：检测中…</span>
+      <button type="button" class="nav-btn accent" id="pair-btn">配对扩展</button>
+      <button type="button" class="nav-btn" id="scan-btn">立即扫描</button>
+      <button type="button" class="nav-btn" id="open-folder-btn">打开表情目录</button>
+      <button type="button" class="nav-btn" id="zip-btn">打包 ZIP</button>
+    </nav>
+  </div>
+</header>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<main class="wrap">
+  <section class="steps">
+    <div class="step"><div class="step-num">1</div><div><b>一键配对浏览器扩展</b><span>在 Chrome/Edge 加载 <code>extension/</code>，点上方「配对扩展」输入 6 位码即可直连本机。</span></div></div>
+    <div class="step"><div class="step-num">2</div><div><b>抖音私信自动采集转码</b><span>打开 <code>douyin.com/chat</code>，发给自己/好友的动图与静图会自动转为微信兼容格式。</span></div></div>
+    <div class="step"><div class="step-num">3</div><div><b>手机微信扫码收图 / 电脑拖入</b><span>微信扫右侧二维码打开 H5 墙长按转发添加，或打开表情目录拖入电脑微信文件传输助手。</span></div></div>
+  </section>
+
+  <section class="hero">
+    <div class="panel">
+      <div class="panel-head">
+        <h2>概览与手动转码</h2>
+        <button type="button" id="refresh-btn">刷新</button>
+      </div>
+      <div class="stats">
+        <div class="stat highlight"><strong id="stat-uncollected">0</strong><span>待收表情</span></div>
+        <div class="stat"><strong id="stat-collected">0</strong><span>已收表情</span></div>
+        <div class="stat"><strong id="stat-animated">0</strong><span>动图 GIF</span></div>
+        <div class="stat"><strong id="stat-static">0</strong><span>静态图片</span></div>
+      </div>
+
+      <div class="preset-row">
+        <div>
+          <b>动图体积上限档位</b>
+          <div class="muted">切换后立即对后续新转码的动图生效</div>
+        </div>
+        <div class="seg" role="group" aria-label="动图体积上限">
+          <button type="button" id="preset-compat">1 MiB 高兼容（推荐）</button>
+          <button type="button" id="preset-hd">2.5 MiB 高清档</button>
+        </div>
+      </div>
+
+      <div class="dropzone" id="dropzone" tabindex="0">
+        <b>拖拽任意 WebP / GIF / PNG / JPG 到这里，或点击选择本地文件转码</b>
+        <p>本地直接测试 FFmpeg 6 档自适应动图压缩，无需联网</p>
+        <input type="file" id="file-input" accept="image/*" hidden />
+      </div>
+      <div id="upload-status"></div>
+    </div>
+
+    <div class="panel">
+      <div class="panel-head">
+        <h2>手机微信扫码收图</h2>
+        <a href="/wall" target="_blank" rel="noopener" class="muted">在电脑预览表情墙 ↗</a>
+      </div>
+      <div id="docker-warn" class="warn-box" style="display:none;margin-bottom:10px;">
+        检测到当前运行在 Docker 容器中且未注入宿主机局域网 IP。请在下方手动填入电脑真实局域网 IP（如 <code>192.168.1.10</code>），或使用 <code>docker-up.ps1</code> 自动识别启动。
+      </div>
+      <div class="qr-wrap">
+        <div class="qr-box" id="qr-box"><span class="muted">生成中…</span></div>
+        <div class="qr-controls">
+          <div>
+            <label for="nic-select">局域网网卡（已自动过滤 Clash / WSL / VPN 虚拟网卡）</label>
+            <select id="nic-select" style="width:100%"></select>
+          </div>
+          <div>
+            <label for="custom-ip">手动指定 IP（Docker 或特殊网络时使用，留空恢复自动）</label>
+            <div class="inline-row">
+              <input type="text" id="custom-ip" placeholder="例如 192.168.1.20" />
+              <button type="button" class="soft" id="save-ip-btn">应用</button>
+            </div>
+          </div>
+          <div class="inline-row">
+            <button type="button" class="soft" id="copy-wall-url">复制扫码链接</button>
+            <button type="button" id="reset-key-btn">重置二维码密钥</button>
+          </div>
+          <div class="tip-box" id="firewall-tip">
+            手机与电脑需连同一 Wi-Fi；若微信扫码打不开，请允许 Python 通过 Windows 防火墙（放行 TCP 8765 端口）。
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="toolbar">
+      <div class="toolbar-group">
+        <div class="seg" id="collected-filter">
+          <button type="button" data-val="uncollected" class="active">未收</button>
+          <button type="button" data-val="all">全部</button>
+          <button type="button" data-val="collected">已收</button>
+        </div>
+        <div class="seg" id="kind-filter">
+          <button type="button" data-val="all" class="active">全部类型</button>
+          <button type="button" data-val="animated">动图</button>
+          <button type="button" data-val="static">静图</button>
+        </div>
+        <input type="search" id="search-input" placeholder="筛选来源/昵称" />
+      </div>
+      <div class="toolbar-group">
+        <button type="button" class="soft" id="collect-all-btn">未收全部标已收</button>
+        <button type="button" class="danger" id="clear-collected-btn">清理已收</button>
+      </div>
+    </div>
+
+    <div class="grid" id="sticker-grid"></div>
+    <div class="pager">
+      <button type="button" id="prev-page" disabled>上一页</button>
+      <span class="muted" id="page-label">第 1 页</span>
+      <button type="button" id="next-page" disabled>下一页</button>
+    </div>
+  </section>
+</main>
+
+<dialog id="pair-dialog">
+  <h3>一键配对浏览器扩展</h3>
+  <p class="muted">在 Chrome / Edge 点击「抖音表情包转微信助手 (本地版)」扩展图标，输入下方 6 位数字并点击「一键配对」即可自动写入本机地址与密钥。</p>
+  <div class="pair-code" id="pair-code">------</div>
+  <p class="muted" id="pair-meta" style="text-align:center"></p>
+  <div class="dialog-actions">
+    <button type="button" class="soft" id="regen-pair-btn">重新生成</button>
+    <button type="button" class="primary" id="close-pair-btn">完成</button>
+  </div>
+</dialog>
+
+<dialog id="zip-dialog">
+  <h3>打包导出 ZIP（方便拖入电脑微信）</h3>
+  <p class="muted">导出后可直接全选拖入电脑版微信「文件传输助手」，再批量添加到自定义表情。</p>
+  <div style="display:grid;gap:10px;margin:14px 0;">
+    <label>导出范围
+      <select id="zip-filter" style="width:100%;margin-top:4px;">
+        <option value="uncollected">仅未收表情</option>
+        <option value="all">全部就绪表情</option>
+        <option value="collected">仅已收表情</option>
+      </select>
+    </label>
+    <label style="display:flex;align-items:center;gap:8px;cursor:pointer;">
+      <input type="checkbox" id="zip-as-gif" checked />
+      <span>将静图自动封装为微信兼容双帧 GIF（推荐，方便直接添加到表情）</span>
+    </label>
+  </div>
+  <div class="dialog-actions">
+    <button type="button" id="close-zip-btn">取消</button>
+    <button type="button" class="primary" id="download-zip-btn">开始下载 ZIP</button>
+  </div>
+</dialog>
+
+<dialog id="preview-dialog">
+  <h3 id="preview-title">表情预览</h3>
+  <div class="preview-stage">
+    <img id="preview-img" alt="表情预览" />
+  </div>
+  <p class="muted" id="preview-meta" style="margin:10px 0 0;"></p>
+  <div class="dialog-actions">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+      <label id="preview-gif-wrap" style="display:none;align-items:center;gap:6px;font-size:13px;cursor:pointer;">
+        <input type="checkbox" id="preview-as-gif" />
+        <span>转为 GIF 预览/下载</span>
+      </label>
+      <a id="preview-download" download style="color:var(--brand);font-weight:600;text-decoration:none;">下载文件</a>
+    </div>
+    <button type="button" class="primary" id="close-preview-btn">关闭</button>
+  </div>
+</dialog>
+
+<script>
+"use strict";
+const $ = (id) => document.getElementById(id);
+let filterCollected = "uncollected";
+let filterKind = "all";
+let searchQuery = "";
+let page = 0;
+let cursors = [null];
+let nextBefore = null;
+let currentState = null;
+let currentPreviewItem = null;
+let toastTimer = null;
+
+function toast(msg) {
+  const el = $("toast");
+  el.textContent = msg;
+  el.classList.add("show");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+}
+
+function fmtSize(b) {
+  if (!b) return "-";
+  return b >= 1024 * 1024 ? (b / (1024 * 1024)).toFixed(2) + " MB" : (b / 1024).toFixed(1) + " KB";
+}
+function fmtTime(ts) {
+  return ts ? new Date(ts * 1000).toLocaleString("zh-CN", { hour12: false }) : "-";
+}
+
+async function api(url, opts = {}) {
+  const res = await fetch(url, opts);
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(data.detail || `HTTP ${res.status}`);
+  return data;
+}
+
+async function loadState(targetPage = page) {
+  const params = new URLSearchParams({
+    collected: filterCollected,
+    kind: filterKind,
+    q: searchQuery,
+    limit: "24",
+  });
+  if (cursors[targetPage] !== null) params.set("before", String(cursors[targetPage]));
+  try {
+    const data = await api("/api/console/state?" + params);
+    currentState = data;
+    page = targetPage;
+    nextBefore = data.next_before;
+    renderAll(data);
+  } catch (err) {
+    toast("刷新失败：" + err.message);
+  }
+}
+
+function renderAll(data) {
+  // Header pills
+  const hb = data.heartbeat;
+  const alive = hb && hb.online && (Date.now() / 1000 - hb.updated_at < 180);
+  const hbPill = $("hb-pill");
+  hbPill.innerHTML = `<span class="dot ${alive ? "ok" : "bad"}"></span>` +
+    (alive ? `扩展在线（已捕获 ${Number(hb.captured_count || 0)}）` : "扩展未连接（点右侧配对）");
+
+  const ffPill = $("ffmpeg-pill");
+  ffPill.innerHTML = `<span class="dot ${data.ffmpeg.ok ? "ok" : "bad"}"></span>` +
+    (data.ffmpeg.ok ? "FFmpeg 就绪" : "FFmpeg 未检测到");
+
+  $("open-folder-btn").textContent = data.network.in_docker ? "查看容器目录提示" : "打开表情目录";
+
+  // Stats
+  $("stat-uncollected").textContent = data.stats.uncollected;
+  $("stat-collected").textContent = data.stats.collected;
+  $("stat-animated").textContent = data.stats.animated;
+  $("stat-static").textContent = data.stats.static_count;
+
+  // Presets
+  const curLimit = data.settings.max_output_bytes;
+  $("preset-compat").classList.toggle("active", curLimit <= data.settings.presets.compat);
+  $("preset-hd").classList.toggle("active", curLimit > data.settings.presets.compat);
+
+  // Network & QR
+  const net = data.network;
+  $("docker-warn").style.display = net.lan_ip_needs_confirm ? "block" : "none";
+  $("firewall-tip").textContent =
+    `手机与电脑需连同一 Wi-Fi；若微信扫码打不开，请允许本程序通过防火墙（放行 TCP ${net.port} 端口）。`;
+
+  const sel = $("nic-select");
+  const prevValue = net.active_ip || "";
+  sel.replaceChildren();
+  if (net.candidates.length === 0) {
+    const opt = document.createElement("option");
+    opt.value = "";
+    opt.textContent = "未检测到局域网网卡，请在下方手动填写 IP";
+    sel.appendChild(opt);
+  } else {
+    for (const c of net.candidates) {
+      const opt = document.createElement("option");
+      opt.value = c.ip;
+      opt.textContent = c.label;
+      if (c.ip === prevValue) opt.selected = true;
+      sel.appendChild(opt);
+    }
+  }
+  if (document.activeElement !== $("custom-ip")) {
+    $("custom-ip").value = net.custom_lan_ip || "";
+  }
+
+  const qrBox = $("qr-box");
+  if (net.active_ip) {
+    const qrSrc = `/api/console/qr.svg?ip=${encodeURIComponent(net.active_ip)}&v=${encodeURIComponent(net.wall_qr_url)}`;
+    if (qrBox.dataset.src !== qrSrc) {
+      qrBox.dataset.src = qrSrc;
+      qrBox.replaceChildren();
+      const img = document.createElement("img");
+      img.src = qrSrc;
+      img.alt = "手机微信扫码打开表情墙";
+      qrBox.appendChild(img);
+    }
+  } else {
+    qrBox.dataset.src = "";
+    qrBox.innerHTML = '<span class="muted">请先填写局域网 IP</span>';
+  }
+
+  // Stickers grid
+  const grid = $("sticker-grid");
+  grid.replaceChildren();
+  if (!data.stickers.length) {
+    const p = document.createElement("div");
+    p.className = "empty";
+    p.style.gridColumn = "1 / -1";
+    p.textContent = filterCollected === "uncollected"
+      ? "当前没有待收表情。去抖音私信发表情，或直接拖拽本地图片到上方测试转码。"
+      : "暂无符合条件的表情记录。";
+    grid.appendChild(p);
+  } else {
+    for (const item of data.stickers) {
+      grid.appendChild(buildCard(item, net.in_docker));
+    }
+  }
+
+  $("page-label").textContent = `第 ${page + 1} 页`;
+  $("prev-page").disabled = page === 0;
+  $("next-page").disabled = nextBefore === null;
+}
+
+function buildCard(item, inDocker) {
+  const card = document.createElement("div");
+  card.className = "card" + (item.collected ? " collected" : "");
+
+  const thumbBtn = document.createElement("button");
+  thumbBtn.type = "button";
+  thumbBtn.className = "thumb-btn";
+  if (item.thumb_url) {
+    const img = document.createElement("img");
+    img.src = item.thumb_url;
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = item.sender_label;
+    thumbBtn.appendChild(img);
+    thumbBtn.onclick = () => openPreview(item);
+  } else {
+    const span = document.createElement("span");
+    span.className = "muted";
+    span.textContent = item.status === "pending" ? "转码中…" : "无文件";
+    thumbBtn.appendChild(span);
+  }
+  const typeBadge = document.createElement("span");
+  typeBadge.className = "corner-badge";
+  typeBadge.textContent = item.is_animated ? "GIF 动图" : "静图";
+  thumbBtn.appendChild(typeBadge);
+
+  if (item.collected) {
+    const cBadge = document.createElement("span");
+    cBadge.className = "corner-badge right";
+    cBadge.textContent = "已收";
+    thumbBtn.appendChild(cBadge);
+  }
+  card.appendChild(thumbBtn);
+
+  const meta = document.createElement("div");
+  meta.className = "card-meta";
+  const title = document.createElement("div");
+  title.className = "card-title";
+  title.textContent = `${item.sender_label} · #${item.id}`;
+  meta.appendChild(title);
+
+  const badges = document.createElement("div");
+  badges.className = "badges";
+  const stTag = document.createElement("span");
+  stTag.className = "tag " + (item.status === "ready" ? "ok" : item.status === "failed" ? "bad" : "");
+  stTag.textContent = item.status === "ready" ? fmtSize(item.output_size_bytes) : item.status;
+  badges.appendChild(stTag);
+  if (item.tier_used) {
+    const tTag = document.createElement("span");
+    tTag.className = "tag" + (item.is_animated ? " anim" : "");
+    tTag.textContent = `${(item.orig_format || "?").toUpperCase()}→${(item.output_format || "?").toUpperCase()} T${item.tier_used}`;
+    badges.appendChild(tTag);
+  }
+  meta.appendChild(badges);
+
+  const tm = document.createElement("div");
+  tm.textContent = fmtTime(item.created_at);
+  meta.appendChild(tm);
+
+  if (item.error_msg) {
+    const err = document.createElement("div");
+    err.style.color = "var(--bad)";
+    err.textContent = "错误：" + item.error_msg;
+    meta.appendChild(err);
+  }
+  card.appendChild(meta);
+
+  const actions = document.createElement("div");
+  actions.className = "card-actions";
+  const colBtn = document.createElement("button");
+  colBtn.type = "button";
+  colBtn.className = item.collected ? "" : "soft";
+  colBtn.textContent = item.collected ? "撤销已收" : "标为已收";
+  colBtn.onclick = async () => {
+    try {
+      await api(`/api/console/stickers/${item.id}/collect`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collected: !item.collected }),
+      });
+      await loadState(page);
+    } catch (e) { toast(e.message); }
+  };
+  actions.appendChild(colBtn);
+
+  if (!inDocker && item.file_name) {
+    const revBtn = document.createElement("button");
+    revBtn.type = "button";
+    revBtn.className = "icon-btn";
+    revBtn.title = "在文件夹中定位";
+    revBtn.textContent = "📂";
+    revBtn.onclick = async () => {
+      try {
+        const r = await api(`/api/desktop/reveal/${item.id}`, { method: "POST" });
+        if (!r.ok) toast(r.detail || "无法定位文件");
+      } catch (e) { toast(e.message); }
+    };
+    actions.appendChild(revBtn);
+  }
+
+  const delBtn = document.createElement("button");
+  delBtn.type = "button";
+  delBtn.className = "icon-btn danger";
+  delBtn.title = "删除";
+  delBtn.textContent = "✕";
+  delBtn.onclick = async () => {
+    if (!confirm(`确定删除表情 #${item.id} 吗？`)) return;
+    try {
+      await api(`/api/console/stickers/${item.id}`, { method: "DELETE" });
+      toast("已删除 #" + item.id);
+      await loadState(page);
+    } catch (e) { toast(e.message); }
+  };
+  actions.appendChild(delBtn);
+
+  card.appendChild(actions);
+  return card;
+}
+
+function openPreview(item) {
+  currentPreviewItem = item;
+  $("preview-title").textContent = `${item.sender_label} · #${item.id}（${item.is_animated ? "动图 GIF" : "静态图"}）`;
+  $("preview-meta").textContent =
+    `原图 ${(item.orig_format || "-").toUpperCase()} (${fmtSize(item.orig_size_bytes)}) → ` +
+    `${(item.output_format || "-").toUpperCase()} (${fmtSize(item.output_size_bytes)}, 档位 T${item.tier_used || "-"})`;
+  $("preview-gif-wrap").style.display = item.is_animated ? "none" : "flex";
+  $("preview-as-gif").checked = false;
+  updatePreviewSrc();
+  $("preview-dialog").showModal();
+}
+
+function updatePreviewSrc() {
+  if (!currentPreviewItem) return;
+  const asGif = !currentPreviewItem.is_animated && $("preview-as-gif").checked;
+  const src = currentPreviewItem.is_animated
+    ? (currentPreviewItem.gif_url || currentPreviewItem.media_url)
+    : (asGif
+        ? (currentPreviewItem.gif_url || `${currentPreviewItem.media_url}?as_gif=1`)
+        : currentPreviewItem.media_url);
+  $("preview-img").src = src;
+  $("preview-download").href = src;
+  $("preview-download").download = `sticker_${currentPreviewItem.id}${currentPreviewItem.is_animated || asGif ? ".gif" : ""}`;
+}
+
+$("preview-as-gif").addEventListener("change", updatePreviewSrc);
+$("close-preview-btn").onclick = () => $("preview-dialog").close();
+$("preview-dialog").addEventListener("close", () => { $("preview-img").removeAttribute("src"); });
+
+// Pairing modal
+async function createPairing() {
+  try {
+    const r = await api("/api/pairing/create", { method: "POST" });
+    $("pair-code").textContent = r.code;
+    $("pair-meta").textContent = `5 分钟内有效 · 后端地址 ${r.backend_url}`;
+    if (!$("pair-dialog").open) $("pair-dialog").showModal();
+  } catch (e) { toast("生成配对码失败：" + e.message); }
+}
+$("pair-btn").onclick = createPairing;
+$("regen-pair-btn").onclick = createPairing;
+$("close-pair-btn").onclick = () => $("pair-dialog").close();
+
+// Scan & desktop actions
+$("scan-btn").onclick = async () => {
+  try {
+    await api("/api/console/scan", { method: "POST" });
+    toast("已下发「立即扫描」指令，等待扩展响应…");
+  } catch (e) { toast(e.message); }
+};
+$("open-folder-btn").onclick = async () => {
+  try {
+    const r = await api("/api/desktop/open-folder", { method: "POST" });
+    toast(r.ok ? "已打开文件夹：" + r.path : (r.detail || "无法打开文件夹"));
+  } catch (e) { toast(e.message); }
+};
+
+// ZIP modal
+$("zip-btn").onclick = () => $("zip-dialog").showModal();
+$("close-zip-btn").onclick = () => $("zip-dialog").close();
+$("download-zip-btn").onclick = () => {
+  const f = $("zip-filter").value;
+  const g = $("zip-as-gif").checked ? "1" : "0";
+  window.location.href = `/api/export-zip?filter=${encodeURIComponent(f)}&static_as_gif=${g}`;
+  $("zip-dialog").close();
+};
+
+// Presets & network settings
+async function saveSettings(payload, msg) {
+  try {
+    await api("/api/console/settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload),
+    });
+    if (msg) toast(msg);
+    await loadState(page);
+  } catch (e) { toast(e.message); }
+}
+
+$("preset-compat").onclick = () => saveSettings({ max_output_bytes: 1048576 }, "已切换为 1 MiB 微信高兼容档");
+$("preset-hd").onclick = () => saveSettings({ max_output_bytes: 2621440 }, "已切换为 2.5 MiB 高清档");
+$("nic-select").onchange = (e) => saveSettings({ selected_lan_ip: e.target.value }, "已切换局域网网卡并更新二维码");
+$("save-ip-btn").onclick = () => saveSettings({ custom_lan_ip: $("custom-ip").value.trim() }, "已更新局域网 IP");
+$("reset-key-btn").onclick = () => {
+  if (!confirm("重置后，手机需要重新扫码才能继续访问表情墙，确认重置？")) return;
+  saveSettings({ reset_wall_key: true }, "二维码访问密钥已重置");
+};
+$("copy-wall-url").onclick = async () => {
+  const url = currentState?.network?.wall_qr_url;
+  if (!url) return toast("当前没有可用的局域网链接");
+  try {
+    await navigator.clipboard.writeText(url);
+    toast("已复制局域网扫码链接");
+  } catch (_) {
+    prompt("请手动复制下方链接：", url);
+  }
+};
+
+// Upload dropzone
+async function uploadFile(file) {
+  if (!file) return;
+  const st = $("upload-status");
+  st.textContent = `正在转码 ${file.name} …`;
+  const fd = new FormData();
+  fd.append("file", file);
+  try {
+    const r = await api("/api/console/upload", { method: "POST", body: fd });
+    const s = r.sticker;
+    st.textContent = `转码成功！${s.orig_format.toUpperCase()} (${fmtSize(s.orig_size_bytes)}) → ${s.output_format.toUpperCase()} (${fmtSize(s.output_size_bytes)}, 档位 T${s.tier_used})`;
+    cursors = [null];
+    await loadState(0);
+  } catch (e) {
+    st.textContent = "转码失败：" + e.message;
+  }
+}
+const dz = $("dropzone");
+dz.onclick = () => $("file-input").click();
+dz.ondragover = (e) => { e.preventDefault(); dz.classList.add("drag"); };
+dz.ondragleave = () => dz.classList.remove("drag");
+dz.ondrop = (e) => {
+  e.preventDefault();
+  dz.classList.remove("drag");
+  if (e.dataTransfer?.files?.length) uploadFile(e.dataTransfer.files[0]);
+};
+$("file-input").onchange = (e) => {
+  if (e.target.files?.length) uploadFile(e.target.files[0]);
+  e.target.value = "";
+};
+
+// Filters & batch ops
+for (const btn of $("collected-filter").querySelectorAll("button")) {
+  btn.onclick = () => {
+    filterCollected = btn.dataset.val;
+    for (const b of $("collected-filter").querySelectorAll("button")) b.classList.toggle("active", b === btn);
+    cursors = [null];
+    loadState(0);
+  };
+}
+for (const btn of $("kind-filter").querySelectorAll("button")) {
+  btn.onclick = () => {
+    filterKind = btn.dataset.val;
+    for (const b of $("kind-filter").querySelectorAll("button")) b.classList.toggle("active", b === btn);
+    cursors = [null];
+    loadState(0);
+  };
+}
+let searchTimer = null;
+$("search-input").oninput = (e) => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(() => {
+    searchQuery = e.target.value.trim();
+    cursors = [null];
+    loadState(0);
+  }, 260);
+};
+$("collect-all-btn").onclick = async () => {
+  if (!confirm("确认将所有未收表情批量标为「已收」？")) return;
+  try {
+    const r = await api("/api/console/stickers/collect-all", { method: "POST" });
+    toast(`已将 ${r.updated} 张表情标为已收`);
+    await loadState(0);
+  } catch (e) { toast(e.message); }
+};
+$("clear-collected-btn").onclick = async () => {
+  if (!confirm("确认永久删除所有「已收」表情及其本地文件？")) return;
+  try {
+    const r = await api("/api/console/stickers/clear-collected", { method: "POST" });
+    toast(`已清理 ${r.deleted} 张已收表情`);
+    cursors = [null];
+    await loadState(0);
+  } catch (e) { toast(e.message); }
+};
+
+$("refresh-btn").onclick = () => loadState(page);
+$("prev-page").onclick = () => { if (page > 0) loadState(page - 1); };
+$("next-page").onclick = () => {
+  if (nextBefore !== null) {
+    cursors[page + 1] = nextBefore;
+    loadState(page + 1);
+  }
+};
+
+loadState(0);
+setInterval(() => {
+  if (!document.hidden && !$("preview-dialog").open && page === 0) loadState(0);
+}, 10000);
+</script>
+</body>
+</html>
