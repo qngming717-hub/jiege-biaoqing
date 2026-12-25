@@ -96,7 +96,7 @@
   cd jiege-biaoqing
   ```
   未安装 Git 可在仓库页面点击 **Code → Download ZIP** 解压到本地可写目录。
-- **Release 预打包扩展包（可选，仅含扩展）**：[v1.0.0 Release](https://github.com/qngming717-hub/jiege-biaoqing/releases/tag/v1.0.0) 中的 `jiege-biaoqing-extension-v1.0.0.zip` 仅包含浏览器扩展根目录的 9 个文件（加载时请选择包含 `manifest.json` 的目录），**不含后端服务**，仍需配合上方完整源码或 Docker 启动本机服务。
+- **Release 预打包扩展包（可选，仅含扩展）**：[v1.1.0 Release](https://github.com/qngming717-hub/jiege-biaoqing/releases/tag/v1.1.0) 中的 `jiege-biaoqing-extension-v1.1.0.zip` 仅包含浏览器扩展根目录的 9 个文件（加载时请选择包含 `manifest.json` 的目录），**不含后端服务**，仍需配合上方完整源码或 Docker 启动本机服务。
 
 > [!NOTE]
 > 首次原生启动需要可写项目目录并联网安装 Python 依赖；**默认不必复制 `.env.example` 为 `.env`**，程序会自动生成高熵随机密钥并存入 `./data/.local-secrets.json`。
