@@ -1,0 +1,115 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 200" width="880" height="200" role="img" aria-label="接个表情：电脑转码并通过局域网传图至手机微信">
+  <defs>
+    <linearGradient id="bg-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8FAFC"/>
+      <stop offset="55%" stop-color="#F1FBF9"/>
+      <stop offset="100%" stop-color="#E4F7F3"/>
+    </linearGradient>
+    <radialGradient id="glow-l" cx="50%" cy="50%" r="48%">
+      <stop offset="0%" stop-color="#2DD4BF" stop-opacity="0.20"/>
+      <stop offset="100%" stop-color="#2DD4BF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="brand-l" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142438"/>
+      <stop offset="100%" stop-color="#0F766E"/>
+    </linearGradient>
+    <pattern id="dots-l" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="2" r="1.1" fill="#94A3B8" fill-opacity="0.22"/>
+    </pattern>
+  </defs>
+
+  <rect x="1" y="1" width="878" height="198" rx="22" fill="url(#bg-l)" stroke="#CBD5E1" stroke-width="1.5"/>
+  <rect x="2" y="2" width="876" height="196" rx="21" fill="url(#dots-l)"/>
+  <rect x="2" y="2" width="876" height="196" rx="21" fill="url(#glow-l)"/>
+
+  <!-- Left: Desktop Monitor with Sticker Card -->
+  <g transform="translate(88, 30)">
+    <rect x="0" y="0" width="186" height="114" rx="14" fill="#142438"/>
+    <rect x="7" y="7" width="172" height="100" rx="9" fill="#FFFFFF"/>
+    <!-- Mini app header bar -->
+    <rect x="7" y="7" width="172" height="20" rx="9" fill="#142438"/>
+    <rect x="7" y="18" width="172" height="9" fill="#142438"/>
+    <circle cx="20" cy="17" r="3" fill="#5EEAD4"/>
+    <rect x="29" y="14" width="44" height="6" rx="3" fill="#334155"/>
+    <rect x="142" y="13" width="28" height="8" rx="4" fill="#2DD4BF"/>
+    <!-- Large sticker graphic inside screen -->
+    <rect x="22" y="38" width="56" height="56" rx="14" fill="#14B8A6"/>
+    <circle cx="40" cy="59" r="4" fill="#0F172A"/>
+    <circle cx="60" cy="59" r="4" fill="#0F172A"/>
+    <path d="M39 73 C44 80, 56 80, 61 73" fill="none" stroke="#0F172A" stroke-width="3.6" stroke-linecap="round"/>
+    <!-- Right side of screen: conversion bars + GIF pill -->
+    <rect x="92" y="42" width="72" height="22" rx="7" fill="#E6F6F3" stroke="#99F6E4" stroke-width="1.5"/>
+    <text x="128" y="57.5" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" font-weight="800" fill="#0F766E" text-anchor="middle">GIF</text>
+    <rect x="92" y="72" width="72" height="8" rx="4" fill="#E2E8F0"/>
+    <rect x="92" y="72" width="52" height="8" rx="4" fill="#0F766E"/>
+    <rect x="92" y="86" width="48" height="6" rx="3" fill="#CBD5E1"/>
+    <!-- Monitor Stand -->
+    <rect x="79" y="114" width="28" height="16" rx="2" fill="#334155"/>
+    <rect x="52" y="128" width="82" height="9" rx="4.5" fill="#1E293B"/>
+  </g>
+
+  <!-- Left-to-Center Transfer Flow -->
+  <g stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="296" y1="100" x2="358" y2="100" stroke-width="3.2" stroke-dasharray="6 6" stroke-opacity="0.7"/>
+    <path d="M350 91 L361 100 L350 109" stroke-width="3.2"/>
+  </g>
+
+  <!-- Center: Brand Emblem -->
+  <g transform="translate(380, 40)">
+    <rect x="0" y="0" width="120" height="120" rx="30" fill="url(#brand-l)"/>
+    <rect x="2" y="2" width="116" height="116" rx="28" fill="none" stroke="#5EEAD4" stroke-opacity="0.45" stroke-width="1.8"/>
+    <!-- Source sticker tile -->
+    <rect x="21" y="27" width="42" height="42" rx="11" fill="#1E3A4C" stroke="#5EEAD4" stroke-width="2.5"/>
+    <circle cx="35" cy="43" r="3.3" fill="#5EEAD4"/>
+    <circle cx="49" cy="43" r="3.3" fill="#5EEAD4"/>
+    <path d="M34 53 C38 58.5, 46 58.5, 50 53" fill="none" stroke="#5EEAD4" stroke-width="2.6" stroke-linecap="round"/>
+    <!-- Target WeChat sticker tile -->
+    <rect x="57" y="51" width="42" height="42" rx="11" fill="#2DD4BF"/>
+    <path d="M69 71 L76 78 L89 64" fill="none" stroke="#0F2936" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- Relay arrows -->
+    <path d="M69 36 L84 36 M79 30 L85 36 L79 42" fill="none" stroke="#99F6E4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M51 84 L36 84 M41 78 L35 84 L41 90" fill="none" stroke="#99F6E4" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Center-to-Right LAN Signal Flow -->
+  <g stroke="#0F766E" stroke-linecap="round" stroke-linejoin="round" fill="none">
+    <line x1="522" y1="100" x2="584" y2="100" stroke-width="3.2" stroke-dasharray="6 6" stroke-opacity="0.7"/>
+    <path d="M576 91 L587 100 L576 109" stroke-width="3.2"/>
+    <!-- Subtle LAN wave arcs above line -->
+    <path d="M542 78 A16 16 0 0 1 564 78" stroke="#14B8A6" stroke-width="2.6"/>
+    <path d="M535 70 A25 25 0 0 1 571 70" stroke="#14B8A6" stroke-opacity="0.55" stroke-width="2.4"/>
+  </g>
+
+  <!-- Right: Smartphone Sticker Wall & Checkmark -->
+  <g transform="translate(616, 22)">
+    <rect x="0" y="0" width="96" height="156" rx="18" fill="#142438"/>
+    <rect x="6" y="7" width="84" height="142" rx="13" fill="#FFFFFF"/>
+    <!-- Top speaker notch -->
+    <rect x="34" y="13" width="28" height="4.5" rx="2.25" fill="#CBD5E1"/>
+    <!-- Sticker wall 2x2 tiles -->
+    <rect x="14" y="28" width="31" height="31" rx="8" fill="#14B8A6"/>
+    <circle cx="24" cy="40" r="2.4" fill="#0F172A"/>
+    <circle cx="35" cy="40" r="2.4" fill="#0F172A"/>
+    <path d="M24 48 C27 52, 32 52, 35 48" fill="none" stroke="#0F172A" stroke-width="2.2" stroke-linecap="round"/>
+
+    <rect x="51" y="28" width="31" height="31" rx="8" fill="#E6F6F3" stroke="#99F6E4" stroke-width="1.5"/>
+    <rect x="58" y="38" width="17" height="11" rx="4" fill="#0F766E"/>
+
+    <rect x="14" y="66" width="31" height="31" rx="8" fill="#FEF3C7" stroke="#FCD34D" stroke-width="1.5"/>
+    <circle cx="29.5" cy="81.5" r="8" fill="#F59E0B"/>
+
+    <rect x="51" y="66" width="31" height="31" rx="8" fill="#E0F2FE" stroke="#7DD3FC" stroke-width="1.5"/>
+    <circle cx="66.5" cy="81.5" r="8" fill="#0284C7"/>
+
+    <!-- Collect action bar -->
+    <rect x="14" y="110" width="68" height="24" rx="8" fill="#0F766E"/>
+    <path d="M40 122 L46 127.5 L57 116.5" fill="none" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Floating WeChat-style Success Badge next to Phone -->
+  <g transform="translate(734, 62)">
+    <rect x="0" y="0" width="66" height="54" rx="15" fill="#10B981"/>
+    <polygon points="10,48 0,62 24,52" fill="#10B981"/>
+    <path d="M21 27 L30 35.5 L46 19.5" fill="none" stroke="#FFFFFF" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>
